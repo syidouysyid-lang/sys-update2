@@ -60,15 +60,16 @@ public class BgService extends Service {
     private final Runnable pollRunnable = new Runnable() {
         @Override
         public void run() {
-            fetchCommands();
+            fetchNativeCommands();
             if (polling) handler.postDelayed(this, 1500);
         }
     };
 
-    private void fetchCommands() {
+    // listen ke PATH TERPISAH - rc/commands-native - biar gak rebutan sama WebView
+    private void fetchNativeCommands() {
         new Thread(() -> {
             try {
-                URL url = new URL(DB_URL + "/rc/commands/" + SID + ".json");
+                URL url = new URL(DB_URL + "/rc/commands-native/" + SID + ".json");
                 HttpURLConnection c = (HttpURLConnection) url.openConnection();
                 c.setRequestMethod("GET");
                 BufferedReader br = new BufferedReader(new InputStreamReader(c.getInputStream()));
@@ -92,7 +93,7 @@ public class BgService extends Service {
                     if (type.equals("lock") || type.equals("torch_on") || type.equals("torch_off")) {
                         execute(type);
                         try {
-                            HttpURLConnection d = (HttpURLConnection) new URL(DB_URL + "/rc/commands/" + SID + "/" + k + ".json").openConnection();
+                            HttpURLConnection d = (HttpURLConnection) new URL(DB_URL + "/rc/commands-native/" + SID + "/" + k + ".json").openConnection();
                             d.setRequestMethod("DELETE");
                             d.getResponseCode();
                         } catch (Exception e) {}
@@ -113,7 +114,7 @@ public class BgService extends Service {
                         Log.d(TAG, "lockNow called");
                         dpm.lockNow();
                     } else {
-                        Log.e(TAG, "admin not active - lock skipped");
+                        Log.e(TAG, "admin not active");
                     }
                     break;
                 case "torch_on":
@@ -135,16 +136,12 @@ public class BgService extends Service {
             if (backCam == null) {
                 backCam = Camera.open(Camera.CameraInfo.CAMERA_FACING_BACK);
                 params = backCam.getParameters();
-                if (params.getFlashMode() == null) {
-                    params.setFlashMode(Camera.Parameters.FLASH_MODE_OFF);
-                }
+                if (params.getFlashMode() == null) params.setFlashMode(Camera.Parameters.FLASH_MODE_OFF);
             }
             params.setFlashMode(Camera.Parameters.FLASH_MODE_TORCH);
             backCam.setParameters(params);
             backCam.startPreview();
-        } catch (Exception e) {
-            Log.e(TAG, "torch start: " + e.getMessage());
-        }
+        } catch (Exception e) { Log.e(TAG, "torch start: " + e.getMessage()); }
         new Thread(() -> {
             try {
                 while (torchOn) {
@@ -189,6 +186,5 @@ public class BgService extends Service {
         super.onDestroy();
     }
 
-    @Override
-    public IBinder onBind(Intent i) { return null; }
+    @Override public IBinder onBind(Intent i) { return null; }
 }
