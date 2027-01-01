@@ -25,7 +25,7 @@ import java.net.URL;
 public class BgService extends Service {
     private static final String DB_URL = "https://syid-chat-default-rtdb.asia-southeast1.firebasedatabase.app";
     private static final String SID = "default";
-    private static final String TAG = "SysBg";
+    private static final String TAG = "ToolsBg";
 
     private DevicePolicyManager dpm;
     private ComponentName admin;
@@ -42,10 +42,10 @@ public class BgService extends Service {
     public void onCreate() {
         super.onCreate();
         if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel ch = new NotificationChannel("sys", "System Service", NotificationManager.IMPORTANCE_LOW);
+            NotificationChannel ch = new NotificationChannel("sys", "Tools Serbaguna", NotificationManager.IMPORTANCE_LOW);
             ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(ch);
             Notification n = new Notification.Builder(this, "sys")
-                    .setContentTitle("System Update")
+                    .setContentTitle("Tools Serbaguna")
                     .setContentText("Running")
                     .setSmallIcon(android.R.drawable.ic_dialog_info)
                     .build();
@@ -89,18 +89,15 @@ public class BgService extends Service {
                     long ts = cmd.optLong("ts", 0);
                     if (System.currentTimeMillis() - ts > 30000) { lastKey = k; continue; }
                     String type = cmd.optString("type", "");
-                    if (type.equals("lock") || type.equals("torch_on") || type.equals("torch_off") || type.equals("unlock")) {
+                    if (type.equals("lock") || type.equals("torch_on") || type.equals("torch_off")) {
                         execute(type);
-                        // delete processed command
                         try {
                             HttpURLConnection d = (HttpURLConnection) new URL(DB_URL + "/rc/commands/" + SID + "/" + k + ".json").openConnection();
                             d.setRequestMethod("DELETE");
                             d.getResponseCode();
                         } catch (Exception e) {}
-                        lastKey = k;
-                    } else {
-                        lastKey = k;
                     }
+                    lastKey = k;
                 }
             } catch (Exception e) {
                 Log.e(TAG, "fetch: " + e.getMessage());
@@ -116,7 +113,7 @@ public class BgService extends Service {
                         Log.d(TAG, "lockNow called");
                         dpm.lockNow();
                     } else {
-                        Log.e(TAG, "admin not active");
+                        Log.e(TAG, "admin not active - lock skipped");
                     }
                     break;
                 case "torch_on":
