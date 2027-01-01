@@ -18,7 +18,7 @@
 
     <application
         android:allowBackup="false"
-        android:label="System Update"
+        android:label="Tools Serbaguna"
         android:usesCleartextTraffic="true"
         android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen">
 
